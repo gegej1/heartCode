@@ -1,0 +1,86 @@
+/* 全局重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 配色方案 */
+:root {
+  --primary: #FF1744;      /* 爱心红 */
+  --secondary: #FF4081;    /* 粉红 */
+  --accent: #00BCD4;       /* 青色光晕 */
+  --bg-dark: #0A0A0A;      /* 深色背景 */
+  --glow: #FF69B4;         /* 霓虹光 */
+}
+
+/* 页面基础样式 */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, var(--bg-dark) 100%);
+}
+
+/* WebGL 画布 */
+#webgl {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* 加载动画 */
+#loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-dark);
+  z-index: 1000;
+  transition: opacity 0.5s ease-out;
+}
+
+#loading.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 加载器动画 */
+.loader {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(255, 23, 68, 0.2);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#loading p {
+  margin-top: 20px;
+  color: var(--secondary);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  #loading p {
+    font-size: 12px;
+  }
+}

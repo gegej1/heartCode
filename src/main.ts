@@ -2,6 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { createScene, handleResize } from './components/scene';
 import { createParticleSystem } from './components/particles';
+import { createHeartbeatAnimation, createContinuousRotation } from './components/animations';
 
 /**
  * 主应用程序入口
@@ -11,6 +12,7 @@ class App {
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
   private animationId: number | null = null;
+  private particleSystem!: THREE.Points;
 
   constructor() {
     this.init();
@@ -52,7 +54,7 @@ class App {
    * 添加心形粒子系统
    */
   private addHeartParticles(): void {
-    const particleSystem = createParticleSystem({
+    this.particleSystem = createParticleSystem({
       count: 3000,              // 粒子数量
       scale: 1.5,               // 缩放比例
       randomOffset: 0.2,        // 随机偏移
@@ -64,9 +66,21 @@ class App {
       animated: true
     });
 
-    this.scene.add(particleSystem);
+    this.scene.add(this.particleSystem);
 
-    console.log('💖 心形粒子系统已添加（3000 个粒子）');
+    // 创建 GSAP 心跳动画
+    createHeartbeatAnimation(this.particleSystem, {
+      duration: 1.5,
+      ease: 'power1.inOut'
+    });
+
+    // 创建 GSAP 连续旋转动画
+    createContinuousRotation(this.particleSystem, {
+      duration: 20,
+      rotationY: Math.PI * 2
+    });
+
+    console.log('💖 心形粒子系统已添加（3000 个粒子）+ GSAP 动画');
   }
 
   /**
@@ -90,20 +104,12 @@ class App {
 
   /**
    * 动画循环
+   * GSAP 自动处理所有动画，这里只需渲染场景
    */
   private animate = (): void => {
     this.animationId = requestAnimationFrame(this.animate);
 
-    // 旋转心形粒子系统
-    const particleSystem = this.scene.children.find(
-      child => child instanceof THREE.Points
-    ) as THREE.Points;
-    if (particleSystem) {
-      particleSystem.rotation.y += 0.003;  // 慢速旋转
-      particleSystem.rotation.x = Math.sin(Date.now() * 0.0001) * 0.2; // 轻微摆动
-    }
-
-    // 渲染场景
+    // 渲染场景（GSAP 自动更新粒子系统的变换）
     this.renderer.render(this.scene, this.camera);
   };
 

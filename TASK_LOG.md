@@ -188,49 +188,185 @@
 
 ---
 
+### ✅ 提交任务记录系统 - 00:50
+
+**完成内容**:
+- ✅ 提交 CLAUDE.md 和 TASK_LOG.md 到 Git
+- ✅ 更新任务完成记录
+
+**Git 提交**:
+- Commit ID: `b1edf4d`
+- 提交信息: "docs: 添加任务记录系统和项目约束规范"
+- 文件变更: 2 files changed, 402 insertions(+)
+
+**下一步**:
+- 开始心形粒子系统开发（TDD 红阶段）
+
+---
+
+### ✅ 心形粒子系统 - TDD 红阶段 - 00:57
+
+**完成内容**:
+- ✅ 编写27个粒子系统测试用例（tests/particles.test.ts）
+  - 心形路径生成测试（5个）
+  - 粒子几何体创建测试（6个）
+  - 粒子材质配置测试（7个）
+  - 完整粒子系统测试（5个）
+  - 性能和边界条件测试（4个）
+
+**测试结果**:
+- ❌ 测试文件导入失败（预期失败 - 红阶段）
+- 错误原因：`particles.ts` 文件未实现
+
+**测试覆盖内容**:
+- createHeartPath() 函数测试
+- createParticleGeometry() 函数测试
+- createParticleMaterial() 函数测试
+- createParticleSystem() 函数测试
+
+**Git 提交**:
+- 未提交（测试阶段）
+
+**下一步**:
+- 实现 particles.ts（绿阶段）
+
+---
+
+### ✅ 心形粒子系统 - TDD 绿阶段 - 01:00
+
+**完成内容**:
+- ✅ 实现完整粒子系统模块（src/components/particles.ts，243行）
+- ✅ 实现 createHeartPath() - 使用参数方程生成心形路径
+  - 经典心形公式：x(t) = 16sin³(t), y(t) = 13cos(t) - 5cos(2t) - 2cos(3t) - cos(4t)
+  - 支持缩放和随机偏移
+  - 参数验证（粒子数量必须为正整数）
+- ✅ 实现 createParticleGeometry() - 创建粒子几何体
+  - BufferGeometry with position attribute
+  - 可选颜色渐变支持
+  - 自动计算 BoundingSphere
+- ✅ 实现 createParticleMaterial() - 配置粒子材质
+  - PointsMaterial with AdditiveBlending
+  - 支持透明、纹理、顶点颜色
+- ✅ 实现 createParticleSystem() - 完整粒子系统
+  - 整合路径生成、几何体创建、材质配置
+  - 返回 THREE.Points 对象
+
+**测试结果**:
+- ✅ 37/37 passed（所有测试通过！）
+  - 场景测试: 10/10 passed
+  - 粒子测试: 27/27 passed
+- 测试耗时: 57ms
+
+**代码统计**:
+- src/components/particles.ts: 243 行
+- tests/particles.test.ts: 227 行
+- 接口定义: 5个
+- 导出函数: 4个
+
+**Git 提交**:
+- 未提交（待集成到主应用）
+
+**下一步**:
+- 更新 main.ts 集成粒子系统
+
+---
+
+### ✅ 主应用集成粒子系统 - 01:01
+
+**完成内容**:
+- ✅ 更新 main.ts 集成心形粒子系统
+  - 导入 createParticleSystem
+  - 替换 addTestCube() 为 addHeartParticles()
+  - 创建3000个粒子的心形系统
+  - 配置红色到粉色的渐变效果
+- ✅ 更新动画循环
+  - 慢速Y轴旋转（0.003 rad/frame）
+  - 轻微X轴摆动效果（sin波动）
+- ✅ 重新启动开发服务器验证
+
+**粒子系统配置**:
+```typescript
+count: 3000              // 粒子数量
+scale: 1.5               // 缩放比例
+randomOffset: 0.2        // 随机偏移
+color: 0xff1744          // 爱心红色
+size: 0.08               // 粒子大小
+withColors: true         // 渐变色
+colorStart: 0xff1744     // 红色
+colorEnd: 0xff69b4       // 粉色
+```
+
+**视觉效果**:
+- ✅ 3D 心形粒子系统
+- ✅ 红色到粉色渐变
+- ✅ 慢速旋转动画
+- ✅ 轻微摆动效果
+
+**开发服务器**:
+- ✅ Vite 启动成功
+- ✅ 无编译错误
+- ✅ 地址：http://localhost:3000/heartCode/
+
+**Git 提交**:
+- 待提交
+
+**下一步**:
+- 更新 TASK_LOG.md 记录
+- 提交代码到 Git
+
+---
+
 ## 📊 统计信息
 
-**总任务数**: 7
-**已完成**: 7
+**总任务数**: 11
+**已完成**: 11
 **进行中**: 0
 **待开始**: ∞
 
 **测试覆盖**:
 - 场景测试: 10/10 passed ✓
+- 粒子测试: 27/27 passed ✓
+- 总计: 37/37 passed ✓
+
+**代码统计**:
+- 源代码: 466 行（scene.ts + particles.ts + main.ts）
+- 测试代码: 298 行（scene.test.ts + particles.test.ts）
+- 配置文件: 8 个
 
 **Git 提交**:
-- 总提交数: 1
-- 最新提交: bbbba03
+- 总提交数: 2（待第3次提交）
+- 最新提交: b1edf4d
 
 **开发阶段**:
 - ✅ 阶段 1: 基础设施搭建
 - ✅ 阶段 2: Three.js 基础场景
-- 🔄 阶段 3: 心形粒子系统（即将开始）
+- ✅ 阶段 3: 心形粒子系统（TDD 完成）
+- 🔄 阶段 4: GSAP 动画系统（即将开始）
 
 ---
 
 ## 🎯 下一步计划
 
-### 阶段 3: 心形粒子系统
+### 阶段 4: GSAP 动画系统（即将开始）
 
 #### TDD 红阶段
-- [ ] 编写心形路径生成测试
-- [ ] 编写粒子几何体创建测试
-- [ ] 编写粒子材质配置测试
+- [ ] 编写粒子扩散动画测试
+- [ ] 编写场景旋转动画测试
+- [ ] 编写缓动函数测试
 - [ ] 运行测试确认全部失败
 
 #### TDD 绿阶段
-- [ ] 实现 SVG 心形路径生成函数
-- [ ] 实现粒子几何体创建函数
-- [ ] 实现粒子材质配置
+- [ ] 实现 GSAP Timeline 控制
+- [ ] 实现粒子扩散/聚拢动画
+- [ ] 实现场景旋转效果
 - [ ] 运行测试确认全部通过
 
 #### TDD 重构阶段
-- [ ] 优化粒子生成性能
-- [ ] 实现粒子数量 LOD
-- [ ] 代码结构优化
+- [ ] 提取动画配置为常量
+- [ ] 实现动画预设系统
+- [ ] 性能优化
 
-预计完成时间：2-3 天
+预计完成时间：1-2 天
 
 ---
 

@@ -1,6 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import { createScene, handleResize } from './components/scene';
+import { createParticleSystem } from './components/particles';
 
 /**
  * 主应用程序入口
@@ -29,8 +30,8 @@ class App {
       this.camera = sceneSetup.camera;
       this.renderer = sceneSetup.renderer;
 
-      // 添加测试立方体（临时，后续会替换为爱心粒子）
-      this.addTestCube();
+      // 添加心形粒子系统
+      this.addHeartParticles();
 
       // 设置事件监听
       this.setupEventListeners();
@@ -49,19 +50,24 @@ class App {
   }
 
   /**
-   * 添加测试立方体（用于验证渲染）
+   * 添加心形粒子系统
    */
-  private addTestCube(): void {
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
-    const material = new THREE.MeshStandardMaterial({
-      color: 0xff1744,
-      metalness: 0.5,
-      roughness: 0.5
+  private addHeartParticles(): void {
+    const particleSystem = createParticleSystem({
+      count: 3000,              // 粒子数量
+      scale: 1.5,               // 缩放比例
+      randomOffset: 0.2,        // 随机偏移
+      color: new THREE.Color(0xff1744),  // 爱心红色
+      size: 0.08,               // 粒子大小
+      withColors: true,         // 启用渐变色
+      colorStart: new THREE.Color(0xff1744), // 红色
+      colorEnd: new THREE.Color(0xff69b4),   // 粉色
+      animated: true
     });
-    const cube = new THREE.Mesh(geometry, material);
-    this.scene.add(cube);
 
-    console.log('📦 测试立方体已添加');
+    this.scene.add(particleSystem);
+
+    console.log('💖 心形粒子系统已添加（3000 个粒子）');
   }
 
   /**
@@ -89,13 +95,13 @@ class App {
   private animate = (): void => {
     this.animationId = requestAnimationFrame(this.animate);
 
-    // 旋转测试立方体
-    const cube = this.scene.children.find(
-      child => child instanceof THREE.Mesh
-    ) as THREE.Mesh;
-    if (cube) {
-      cube.rotation.x += 0.01;
-      cube.rotation.y += 0.01;
+    // 旋转心形粒子系统
+    const particleSystem = this.scene.children.find(
+      child => child instanceof THREE.Points
+    ) as THREE.Points;
+    if (particleSystem) {
+      particleSystem.rotation.y += 0.003;  // 慢速旋转
+      particleSystem.rotation.x = Math.sin(Date.now() * 0.0001) * 0.2; // 轻微摆动
     }
 
     // 渲染场景

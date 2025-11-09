@@ -444,11 +444,17 @@ createContinuousRotation(particleSystem, {
 - ✅ 地址：http://localhost:3000/heartCode/
 
 **Git 提交**:
-- 待提交
+- Commit ID: `6401e16`
+- 提交信息: "feat: 实现 GSAP 动画系统并集成到主应用（TDD完成）"
+- 文件变更: 4 files changed, 810 insertions(+), 33 deletions(-)
+  - 新增: src/components/animations.ts (308行)
+  - 新增: tests/animations.test.ts (341行)
+  - 修改: src/main.ts（集成 GSAP 动画）
+  - 修改: TASK_LOG.md（任务记录）
 
 **下一步**:
-- 提交 GSAP 动画系统到 Git
-- 继续开发其他功能或优化
+- 阶段 5: 用户交互系统开发
+- 或其他功能开发/优化
 
 ---
 
@@ -471,8 +477,8 @@ createContinuousRotation(particleSystem, {
 - 配置文件: 8 个
 
 **Git 提交**:
-- 总提交数: 5
-- 最新提交: 43aa3ea（待新提交）
+- 总提交数: 7
+- 最新提交: 6401e16
 
 **开发阶段**:
 - ✅ 阶段 1: 基础设施搭建

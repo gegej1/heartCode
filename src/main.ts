@@ -21,7 +21,6 @@ class App {
    */
   private async init(): Promise<void> {
     console.log('🎨 HeartCode 正在初始化...');
-    console.log('cwd=', process.cwd ? process.cwd() : 'N/A');
 
     try {
       // 创建 Three.js 场景

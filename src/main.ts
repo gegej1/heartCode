@@ -6,6 +6,7 @@ import { createContinuousRotation } from './components/animations';
 import { InteractionManager } from './components/interactions';
 import { applyShaderToParticleSystem, createShaderAnimationUpdater } from './components/shaders';
 import { ThemeManager, PRESET_THEMES } from './components/themes';
+import { UIController } from './components/ui';
 
 /**
  * 主应用程序入口
@@ -19,6 +20,7 @@ class App {
   private interactionManager!: InteractionManager;
   private shaderUpdater!: (deltaTime: number) => void;
   private themeManager!: ThemeManager;
+  private _uiController!: UIController; // 保留引用，防止被 GC 回收
 
   constructor() {
     this.init();
@@ -149,12 +151,16 @@ class App {
       console.log(`🎨 主题已切换: ${oldTheme} → ${newTheme}`);
     });
 
+    // 创建 UI 控制器
+    this._uiController = new UIController(this.themeManager);
+    void this._uiController; // 保留引用以防止被垃圾回收
+
     // 暴露到全局（方便开发测试）
     (window as any).themeManager = this.themeManager;
     (window as any).PRESET_THEMES = PRESET_THEMES;
 
     console.log('🎨 主题系统已初始化（当前主题: classic）');
-    console.log('💡 提示: 在控制台使用 themeManager.switchTheme("ocean") 切换主题');
+    console.log('💡 提示: 使用右上角控制面板切换主题');
   }
 
   /**

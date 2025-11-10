@@ -84,3 +84,202 @@ body {
     font-size: 12px;
   }
 }
+
+/* 控制面板 */
+#control-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(10, 10, 15, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 23, 68, 0.3);
+  border-radius: 12px;
+  padding: 0;
+  min-width: 280px;
+  max-width: 320px;
+  box-shadow: 0 8px 32px rgba(255, 23, 68, 0.2);
+  z-index: 100;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+#control-panel.collapsed .panel-content {
+  display: none;
+}
+
+#control-panel.collapsed {
+  min-width: 200px;
+}
+
+/* 面板头部 */
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255, 23, 68, 0.2);
+}
+
+.panel-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--secondary);
+  margin: 0;
+  user-select: none;
+}
+
+.toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--secondary);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.toggle-btn:hover {
+  color: var(--primary);
+  transform: scale(1.1);
+}
+
+/* 面板内容 */
+.panel-content {
+  padding: 15px 20px 20px;
+}
+
+/* 当前主题显示 */
+.current-theme {
+  margin-bottom: 15px;
+  padding: 10px;
+  background: rgba(255, 23, 68, 0.1);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.current-theme .label {
+  color: rgba(255, 255, 255, 0.6);
+  margin-right: 8px;
+}
+
+.current-theme #current-theme-name {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* 主题按钮网格 */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.theme-btn {
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  user-select: none;
+}
+
+.theme-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 23, 68, 0.3);
+}
+
+.theme-btn.active {
+  background: rgba(255, 23, 68, 0.2);
+  border-color: var(--primary);
+  box-shadow: 0 0 20px rgba(255, 23, 68, 0.4);
+}
+
+.theme-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* 主题按钮图标 */
+.theme-btn::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.theme-btn[data-theme="classic"]::before {
+  background: linear-gradient(135deg, #ff1744, #ff69b4);
+}
+
+.theme-btn[data-theme="ocean"]::before {
+  background: linear-gradient(135deg, #00bcd4, #80deea);
+}
+
+.theme-btn[data-theme="sunset"]::before {
+  background: linear-gradient(135deg, #ff6b35, #ffd93d);
+}
+
+.theme-btn[data-theme="purple"]::before {
+  background: linear-gradient(135deg, #9c27b0, #e91e63);
+}
+
+.theme-btn[data-theme="rainbow"]::before {
+  background: linear-gradient(135deg, #ff0000, #00ff00, #0000ff);
+}
+
+.theme-btn[data-theme="cyber"]::before {
+  background: linear-gradient(135deg, #00ffff, #ff00ff);
+}
+
+/* 面板底部 */
+.panel-footer {
+  border-top: 1px solid rgba(255, 23, 68, 0.1);
+  padding-top: 12px;
+}
+
+.panel-footer .tip {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* 移动端响应 */
+@media (max-width: 768px) {
+  #control-panel {
+    top: 10px;
+    right: 10px;
+    min-width: 240px;
+    max-width: 280px;
+  }
+
+  .panel-header h3 {
+    font-size: 14px;
+  }
+
+  .theme-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .theme-btn {
+    font-size: 12px;
+    padding: 10px;
+  }
+}

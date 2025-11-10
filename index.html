@@ -16,6 +16,26 @@
     <p>正在加载 3D 场景...</p>
   </div>
 
+  <!-- 控制面板 -->
+  <div id="control-panel">
+    <div class="panel-header">
+      <h3>🎨 主题切换</h3>
+      <button id="toggle-panel" class="toggle-btn">−</button>
+    </div>
+    <div class="panel-content">
+      <div class="current-theme">
+        <span class="label">当前主题：</span>
+        <span id="current-theme-name">经典红色</span>
+      </div>
+      <div class="theme-grid" id="theme-buttons">
+        <!-- 主题按钮将由 JavaScript 动态生成 -->
+      </div>
+      <div class="panel-footer">
+        <p class="tip">💡 点击爆炸效果 | 悬停粒子散开</p>
+      </div>
+    </div>
+  </div>
+
   <!-- 主脚本 -->
   <script type="module" src="/src/main.ts"></script>
 </body>

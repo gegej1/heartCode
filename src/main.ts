@@ -4,6 +4,7 @@ import { createScene, handleResize } from './components/scene';
 import { createParticleSystem } from './components/particles';
 import { createContinuousRotation } from './components/animations';
 import { InteractionManager } from './components/interactions';
+import { applyShaderToParticleSystem, createShaderAnimationUpdater } from './components/shaders';
 
 /**
  * 主应用程序入口
@@ -15,6 +16,7 @@ class App {
   private animationId: number | null = null;
   private particleSystem!: THREE.Points;
   private interactionManager!: InteractionManager;
+  private shaderUpdater!: (deltaTime: number) => void;
 
   constructor() {
     this.init();
@@ -73,13 +75,26 @@ class App {
 
     this.scene.add(this.particleSystem);
 
+    // 应用 WebGL Shader 发光效果
+    const shaderMaterial = applyShaderToParticleSystem(this.particleSystem, {
+      glowIntensity: 2.0,
+      particleSize: 0.08,
+      useGradient: true,
+      enablePulse: true,
+      pulseSpeed: 1.5,
+      rainbowMode: false
+    });
+
+    // 创建 Shader 动画更新器
+    this.shaderUpdater = createShaderAnimationUpdater(shaderMaterial);
+
     // 创建 GSAP 连续旋转动画
     createContinuousRotation(this.particleSystem, {
       duration: 20,
       rotationY: Math.PI * 2
     });
 
-    console.log('💖 心形粒子系统已添加（3000 个粒子）+ 旋转动画');
+    console.log('💖 心形粒子系统已添加（3000 个粒子）+ WebGL Shader 发光 + 旋转动画');
   }
 
   /**
@@ -134,9 +149,16 @@ class App {
   private animate = (): void => {
     this.animationId = requestAnimationFrame(this.animate);
 
+    const deltaTime = 0.016; // 假设 60fps (16ms per frame)
+
+    // 更新 Shader 动画（粒子发光脉冲）
+    if (this.shaderUpdater) {
+      this.shaderUpdater(deltaTime);
+    }
+
     // 更新交互系统（每帧更新）
     if (this.interactionManager) {
-      this.interactionManager.update(0.016); // 假设 60fps
+      this.interactionManager.update(deltaTime);
     }
 
     // 渲染场景（GSAP 自动更新粒子系统的变换）

@@ -36,7 +36,6 @@ export interface GlowShaderUniforms {
 export const vertexShader = `
 // 自定义属性
 attribute float size;
-attribute vec3 customColor;
 
 // Uniforms
 uniform float time;
@@ -51,8 +50,12 @@ varying float vAlpha;
 varying float vGlow;
 
 void main() {
-  // 使用自定义颜色或位置颜色
-  vColor = customColor.length() > 0.0 ? customColor : vec3(1.0, 0.1, 0.3);
+  // 使用顶点颜色（如果有的话）
+  #ifdef USE_COLOR
+    vColor = color;
+  #else
+    vColor = vec3(1.0, 0.1, 0.3);  // 默认红色
+  #endif
 
   // 粒子大小脉动效果
   float pulse = 1.0;
@@ -67,7 +70,9 @@ void main() {
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
 
   // 粒子大小衰减（距离越远越小）
-  gl_PointSize = finalSize * (300.0 / -mvPosition.z);
+  // 确保除数为正数，避免粒子大小为负
+  float distance = max(abs(mvPosition.z), 0.1);
+  gl_PointSize = finalSize * (300.0 / distance);
 
   // 最终位置
   gl_Position = projectionMatrix * mvPosition;
@@ -116,13 +121,12 @@ void main() {
     discard;
   }
 
-  // 发光效果：中心亮，边缘柔和
+  // 发光效果：非常紧凑的圆形粒子，清晰边界
   float glow = 1.0 - smoothstep(0.0, 0.5, dist);
-  glow = pow(glow, 2.0);  // 增强中心亮度
+  glow = pow(glow, 3.0);  // 更陡峭的衰减，边界更清晰
 
-  // 外发光
-  float outerGlow = 1.0 - smoothstep(0.3, 0.5, dist);
-  outerGlow *= 0.5;
+  // 不要外发光，避免模糊
+  float outerGlow = 0.0;
 
   // 颜色计算
   vec3 finalColor = vColor;
@@ -139,10 +143,10 @@ void main() {
   }
 
   // 应用发光效果
-  finalColor *= (glow + outerGlow) * vGlow;
+  finalColor *= glow * vGlow;
 
-  // 最终 Alpha
-  float finalAlpha = vAlpha * (glow + outerGlow * 0.3);
+  // 最终 Alpha - 完全不透明的粒子
+  float finalAlpha = glow;
 
   gl_FragColor = vec4(finalColor, finalAlpha);
 }
@@ -188,8 +192,11 @@ export function createGlowShaderMaterial(
     fragmentShader,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    vertexColors: true // 支持顶点颜色
+    blending: THREE.NormalBlending,  // 改用普通混合，避免粒子过度叠加糊成一团
+    vertexColors: true, // 支持顶点颜色
+    defines: {
+      USE_COLOR: '' // 启用顶点颜色支持
+    }
   });
 
   return material;
@@ -221,20 +228,10 @@ export function updateShaderUniforms(
 export function createGlowShaderMaterialWithColors(
   config?: Partial<ShaderConfig>
 ): THREE.ShaderMaterial {
-  const material = createGlowShaderMaterial(config);
-
-  // 修改 Vertex Shader 以支持顶点颜色属性
-  material.vertexShader = vertexShader.replace(
-    'attribute vec3 customColor;',
-    'attribute vec3 color;\nattribute vec3 customColor;'
-  );
-
-  material.vertexShader = material.vertexShader.replace(
-    'vColor = customColor.length() > 0.0 ? customColor : vec3(1.0, 0.1, 0.3);',
-    'vColor = color.length() > 0.0 ? color : (customColor.length() > 0.0 ? customColor : vec3(1.0, 0.1, 0.3));'
-  );
-
-  return material;
+  // 现在 vertexShader 已经通过 #ifdef USE_COLOR 支持顶点颜色了
+  // Three.js 在 vertexColors: true 时会自动定义 USE_COLOR 并提供 color 属性
+  // 所以直接返回标准材质即可
+  return createGlowShaderMaterial(config);
 }
 
 /**

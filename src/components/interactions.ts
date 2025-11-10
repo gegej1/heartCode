@@ -242,30 +242,26 @@ export class MouseInteraction {
       callbacks.onExplode();
     }
 
-    // 计算所有粒子从爆炸点向外的方向
+    // 每个粒子在原地随机扩散（不从点击点爆炸）
     for (let i = 0; i < this.particleData.length; i++) {
       const particle = this.particleData[i];
-      const direction = particle.currentPosition.clone().sub(intersect);
-      const distance = direction.length();
 
-      if (distance < 0.001) {
-        // 粒子在爆炸点，随机方向
-        direction.set(
-          Math.random() - 0.5,
-          Math.random() - 0.5,
-          Math.random() - 0.5
-        );
-      }
+      // 随机方向，轻微扩散
+      const direction = new THREE.Vector3(
+        (Math.random() - 0.5) * 2,
+        (Math.random() - 0.5) * 2,
+        (Math.random() - 0.5) * 0.5  // Z方向减少，避免向屏幕前后移动
+      );
 
-      // 爆炸力随距离衰减
-      const forceMagnitude = this.config.explosionForce * (1 + Math.random() * 0.5);
+      // 轻微的爆炸力
+      const forceMagnitude = 2.0 + Math.random() * 1.0;
       direction.normalize().multiplyScalar(forceMagnitude);
 
       particle.velocity.add(direction);
     }
 
     // 持续更新爆炸效果（使用 setTimeout 确保测试环境兼容）
-    const explosionDuration = 1.0; // 1秒爆炸
+    const explosionDuration = 0.6; // 0.6秒轻微爆炸
     let elapsed = 0;
 
     const updateExplosion = () => {
@@ -310,7 +306,7 @@ export class MouseInteraction {
     }
 
     gsap.to(positions, {
-      duration: 1.5,
+      duration: 0.8,
       ease: 'power2.inOut',
       endArray: targetPositions,
       onUpdate: () => {

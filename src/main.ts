@@ -58,6 +58,10 @@ class App {
       this.animate();
 
       console.log('✅ HeartCode 初始化完成！');
+      console.log('🔍 场景子对象数量:', this.scene.children.length);
+      console.log('🔍 粒子系统:', this.particleSystem);
+      console.log('🔍 相机位置:', this.camera.position);
+      console.log('🔍 场景背景:', this.scene.background);
     } catch (error) {
       console.error('❌ 初始化失败:', error);
       this.showError('初始化失败，请刷新页面重试');
@@ -69,12 +73,12 @@ class App {
    */
   private addHeartParticles(): void {
     this.particleSystem = createParticleSystem({
-      count: 3000,              // 粒子数量
+      count: 1000,              // 轮廓粒子数量（增加密度）
       scale: 1.5,               // 缩放比例
-      randomOffset: 0.2,        // 随机偏移
+      randomOffset: 0,          // 不要随机偏移，只要轮廓
       color: new THREE.Color(0xff1744),  // 爱心红色
-      size: 0.08,               // 粒子大小
-      withColors: true,         // 启用渐变色
+      size: 0.02,               // 小粒子
+      withColors: false,        // 统一颜色
       colorStart: new THREE.Color(0xff1744), // 红色
       colorEnd: new THREE.Color(0xff69b4),   // 粉色
       animated: true
@@ -82,26 +86,33 @@ class App {
 
     this.scene.add(this.particleSystem);
 
+    console.log('📍 粒子系统位置:', this.particleSystem.position);
+    console.log('📊 粒子数量:', this.particleSystem.geometry.attributes.position.count);
+    console.log('👁️ 粒子可见性:', this.particleSystem.visible);
+
     // 应用 WebGL Shader 发光效果
     const shaderMaterial = applyShaderToParticleSystem(this.particleSystem, {
-      glowIntensity: 2.0,
-      particleSize: 0.08,
-      useGradient: true,
-      enablePulse: true,
+      glowIntensity: 0.5,    // 适度发光
+      particleSize: 0.015,   // 很小的粒子点
+      useGradient: false,    // 关闭渐变，使用统一颜色
+      enablePulse: false,    // 关闭脉冲
       pulseSpeed: 1.5,
       rainbowMode: false
     });
 
+    console.log('🔧 Shader Material:', shaderMaterial);
+    console.log('🔧 Shader Uniforms:', shaderMaterial.uniforms);
+
     // 创建 Shader 动画更新器
     this.shaderUpdater = createShaderAnimationUpdater(shaderMaterial);
 
-    // 创建 GSAP 连续旋转动画
+    // 创建 GSAP 连续旋转动画 - 加快速度
     createContinuousRotation(this.particleSystem, {
-      duration: 20,
+      duration: 10,  // 从 20秒 减少到 10秒，旋转速度快一倍
       rotationY: Math.PI * 2
     });
 
-    console.log('💖 心形粒子系统已添加（3000 个粒子）+ WebGL Shader 发光 + 旋转动画');
+    console.log('💖 心形轮廓粒子系统已添加（1000 个小粒子点）+ WebGL Shader + 旋转动画');
   }
 
   /**
@@ -119,7 +130,7 @@ class App {
         enabled: true,
         hoverRadius: 1.5,
         scatterForce: 3.0,
-        explosionForce: 10.0,
+        explosionForce: 5.0,  // 轻微爆炸力度
         returnSpeed: 2.0
       }
     );
@@ -155,12 +166,46 @@ class App {
     this._uiController = new UIController(this.themeManager);
     void this._uiController; // 保留引用以防止被垃圾回收
 
-    // 暴露到全局（方便开发测试）
+    // 暴露到全局（方便开发测试和调试）
     (window as any).themeManager = this.themeManager;
     (window as any).PRESET_THEMES = PRESET_THEMES;
+    (window as any).scene = this.scene;
+    (window as any).camera = this.camera;
+    (window as any).particleSystem = this.particleSystem;
+    (window as any).renderer = this.renderer;
+
+    // 调试函数
+    (window as any).debugInfo = () => {
+      console.log('=== 调试信息 ===');
+      console.log('场景对象数量:', this.scene.children.length);
+      console.log('粒子系统在场景中?', this.scene.children.includes(this.particleSystem));
+      console.log('粒子系统可见?', this.particleSystem.visible);
+      console.log('粒子数量:', this.particleSystem.geometry.attributes.position.count);
+      console.log('粒子位置:', this.particleSystem.position);
+      console.log('相机位置:', this.camera.position);
+      const mat = this.particleSystem.material as THREE.ShaderMaterial;
+      console.log('材质类型:', mat.type);
+      console.log('Shader uniforms:', mat.uniforms);
+      console.log('================');
+    };
+
+    // 应急函数：切换到普通材质
+    (window as any).useBasicMaterial = () => {
+      const basicMat = new THREE.PointsMaterial({
+        color: 0xff1744,
+        size: 0.1,
+        transparent: true,
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      this.particleSystem.material = basicMat;
+      console.log('✅ 已切换到基础材质');
+    };
 
     console.log('🎨 主题系统已初始化（当前主题: classic）');
     console.log('💡 提示: 使用右上角控制面板切换主题');
+    console.log('🔧 调试: 在控制台输入 debugInfo() 查看完整调试信息');
   }
 
   /**
@@ -199,6 +244,12 @@ class App {
     // 更新交互系统（每帧更新）
     if (this.interactionManager) {
       this.interactionManager.update(deltaTime);
+    }
+
+    // 调试：检查粒子系统是否在场景中
+    if (this.particleSystem && !this.scene.children.includes(this.particleSystem)) {
+      console.warn('⚠️ 粒子系统不在场景中！重新添加...');
+      this.scene.add(this.particleSystem);
     }
 
     // 渲染场景（GSAP 自动更新粒子系统的变换）

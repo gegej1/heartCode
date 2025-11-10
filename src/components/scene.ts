@@ -25,7 +25,9 @@ export function createScene(): SceneSetup {
     0.1, // 近裁剪面
     1000 // 远裁剪面
   );
-  camera.position.z = 5;
+  // 调整相机位置：稍微向上和向前，更好的观看角度
+  camera.position.set(0, 0.5, 5);
+  camera.lookAt(0, 0, 0);
 
   // 3. 创建 WebGL 渲染器
   const canvas = document.querySelector('#webgl') as HTMLCanvasElement;

@@ -257,7 +257,7 @@ describe('点击爆炸效果', () => {
     const positions = geometry.attributes.position.array as Float32Array;
 
     // 记录中心点附近粒子的原始位置
-    const centerParticles = [];
+    const centerParticles: Array<{ x: number; y: number; z: number }> = [];
     for (let i = 0; i < 10; i++) {
       const i3 = i * 3;
       centerParticles.push({

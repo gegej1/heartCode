@@ -33,7 +33,7 @@ global.cancelAnimationFrame = (id: number): void => {
 };
 
 // 模拟 WebGL 上下文（完整版本）
-HTMLCanvasElement.prototype.getContext = function (contextId: string) {
+HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, contextId: string) {
   if (contextId === 'webgl' || contextId === 'webgl2') {
     const gl = {
       canvas: this,

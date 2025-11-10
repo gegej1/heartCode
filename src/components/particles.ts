@@ -124,8 +124,8 @@ export function createParticleGeometry(
     const start = colorStart || new THREE.Color(0xff1744); // 默认红色
     const end = colorEnd || new THREE.Color(0xff69b4);     // 默认粉色
 
-    points.forEach((point, i) => {
-      // 根据位置创建渐变色
+    points.forEach((_point, i) => {
+      // 根据位置创建渐变色（点的位置不影响颜色计算，仅使用索引）
       const ratio = i / (points.length - 1);
       const color = new THREE.Color().lerpColors(start, end, ratio);
 

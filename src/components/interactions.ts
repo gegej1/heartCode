@@ -521,8 +521,8 @@ export class InteractionManager {
   /**
    * 每帧更新
    */
-  update(deltaTime: number): void {
-    // 预留用于物理更新
+  update(_deltaTime: number): void {
+    // 预留用于物理更新（当前交互系统使用事件驱动，不需要每帧更新）
   }
 
   /**

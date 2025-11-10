@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createScene, handleResize } from './components/scene';
 import { createParticleSystem } from './components/particles';
 import { createHeartbeatAnimation, createContinuousRotation } from './components/animations';
+import { InteractionManager } from './components/interactions';
 
 /**
  * 主应用程序入口
@@ -13,6 +14,7 @@ class App {
   private renderer!: THREE.WebGLRenderer;
   private animationId: number | null = null;
   private particleSystem!: THREE.Points;
+  private interactionManager!: InteractionManager;
 
   constructor() {
     this.init();
@@ -33,6 +35,9 @@ class App {
 
       // 添加心形粒子系统
       this.addHeartParticles();
+
+      // 设置交互系统
+      this.setupInteraction();
 
       // 设置事件监听
       this.setupEventListeners();
@@ -84,6 +89,32 @@ class App {
   }
 
   /**
+   * 设置交互系统
+   */
+  private setupInteraction(): void {
+    const canvas = this.renderer.domElement;
+
+    // 创建交互管理器
+    this.interactionManager = new InteractionManager(
+      this.particleSystem,
+      this.camera,
+      canvas,
+      {
+        enabled: true,
+        hoverRadius: 1.5,
+        scatterForce: 3.0,
+        explosionForce: 10.0,
+        returnSpeed: 2.0
+      }
+    );
+
+    // 启用交互
+    this.interactionManager.enable();
+
+    console.log('🎮 交互系统已启用（鼠标悬停 + 点击爆炸）');
+  }
+
+  /**
    * 设置事件监听器
    */
   private setupEventListeners(): void {
@@ -109,6 +140,11 @@ class App {
   private animate = (): void => {
     this.animationId = requestAnimationFrame(this.animate);
 
+    // 更新交互系统（每帧更新）
+    if (this.interactionManager) {
+      this.interactionManager.update(0.016); // 假设 60fps
+    }
+
     // 渲染场景（GSAP 自动更新粒子系统的变换）
     this.renderer.render(this.scene, this.camera);
   };
@@ -120,6 +156,12 @@ class App {
     if (this.animationId !== null) {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
+
+      // 禁用交互
+      if (this.interactionManager) {
+        this.interactionManager.disable();
+      }
+
       console.log('⏸️ 动画已暂停');
     }
   }
@@ -130,6 +172,12 @@ class App {
   private resumeAnimation(): void {
     if (this.animationId === null) {
       this.animate();
+
+      // 启用交互
+      if (this.interactionManager) {
+        this.interactionManager.enable();
+      }
+
       console.log('▶️ 动画已恢复');
     }
   }

@@ -2,7 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { createScene, handleResize } from './components/scene';
 import { createParticleSystem } from './components/particles';
-import { createHeartbeatAnimation, createContinuousRotation } from './components/animations';
+import { createContinuousRotation } from './components/animations';
 import { InteractionManager } from './components/interactions';
 
 /**
@@ -73,19 +73,13 @@ class App {
 
     this.scene.add(this.particleSystem);
 
-    // 创建 GSAP 心跳动画
-    createHeartbeatAnimation(this.particleSystem, {
-      duration: 1.5,
-      ease: 'power1.inOut'
-    });
-
     // 创建 GSAP 连续旋转动画
     createContinuousRotation(this.particleSystem, {
       duration: 20,
       rotationY: Math.PI * 2
     });
 
-    console.log('💖 心形粒子系统已添加（3000 个粒子）+ GSAP 动画');
+    console.log('💖 心形粒子系统已添加（3000 个粒子）+ 旋转动画');
   }
 
   /**

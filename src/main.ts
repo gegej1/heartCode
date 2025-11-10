@@ -5,6 +5,7 @@ import { createParticleSystem } from './components/particles';
 import { createContinuousRotation } from './components/animations';
 import { InteractionManager } from './components/interactions';
 import { applyShaderToParticleSystem, createShaderAnimationUpdater } from './components/shaders';
+import { ThemeManager, PRESET_THEMES } from './components/themes';
 
 /**
  * 主应用程序入口
@@ -17,6 +18,7 @@ class App {
   private particleSystem!: THREE.Points;
   private interactionManager!: InteractionManager;
   private shaderUpdater!: (deltaTime: number) => void;
+  private themeManager!: ThemeManager;
 
   constructor() {
     this.init();
@@ -40,6 +42,9 @@ class App {
 
       // 设置交互系统
       this.setupInteraction();
+
+      // 设置主题系统
+      this.setupThemes();
 
       // 设置事件监听
       this.setupEventListeners();
@@ -121,6 +126,35 @@ class App {
     this.interactionManager.enable();
 
     console.log('🎮 交互系统已启用（鼠标悬停 + 点击爆炸）');
+  }
+
+  /**
+   * 设置主题系统
+   */
+  private setupThemes(): void {
+    // 创建主题管理器
+    this.themeManager = new ThemeManager(
+      this.particleSystem,
+      this.scene,
+      {
+        transitionDuration: 1.5,  // 1.5秒过渡
+        easing: 'power2.inOut',
+        syncBackground: true,
+        initialTheme: 'classic'
+      }
+    );
+
+    // 监听主题变化
+    this.themeManager.onThemeChange((newTheme, oldTheme) => {
+      console.log(`🎨 主题已切换: ${oldTheme} → ${newTheme}`);
+    });
+
+    // 暴露到全局（方便开发测试）
+    (window as any).themeManager = this.themeManager;
+    (window as any).PRESET_THEMES = PRESET_THEMES;
+
+    console.log('🎨 主题系统已初始化（当前主题: classic）');
+    console.log('💡 提示: 在控制台使用 themeManager.switchTheme("ocean") 切换主题');
   }
 
   /**
